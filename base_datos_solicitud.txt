@@ -1,0 +1,2 @@
+ID_solicitud,ID_empleado,dias_solicitados,estado
+SOL001,EMP003,10,revisión

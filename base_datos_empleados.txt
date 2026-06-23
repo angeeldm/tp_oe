@@ -1,0 +1,6 @@
+empleado,dias_disponibles,ID_empleado
+Juan Pérez,15,EMP001
+Ana Gómez,8,EMP002
+Carlos Luis,12,EMP003
+María Rodríguez,10,EMP004
+Luis Fernández,5,EMP005
