@@ -35,7 +35,7 @@ def remover_acentos(texto):
 #LECTURA DE BASE DE DATOS
 def lectura_inicial_de_datos(tipo_ruta):
     #Funcion reutilizable para leer los archivos CSV en base al tipo de ruta, se abre el correspondiente
-    ruta = "base_datos_empleados.txt" if tipo_ruta == "empleados" else "base_datos_solicitud.txt"
+    ruta = "./tp_oe/base_datos_empleados.txt" if tipo_ruta == "empleados" else "./tp_oe/base_datos_solicitud.txt"
     listado_de_datos = []
     
     with open(ruta, "r", encoding="utf-8") as archivo:
@@ -50,7 +50,7 @@ def lectura_inicial_de_datos(tipo_ruta):
     
 
 def guardado_de_datos(lista, tipo_ruta):
-    ruta = "base_datos_empleados.txt" if tipo_ruta == "empleados" else "base_datos_solicitud.txt"
+    ruta = "./tp_oe/base_datos_empleados.txt" if tipo_ruta == "empleados" else "./tp_oe/base_datos_solicitud.txt"
 
     if len(lista) == 0:
         #evaluamos si el listado esta vacio agregamos las llaves correspondientes de nuestro CSV
@@ -154,7 +154,6 @@ def actualizar_datos_empleado(lista_empleados, empleado, cantidad):
             elemento['dias_disponibles'] =  dias_restantes
     
     print("Si deseas generar una nueva solicitud, no dudes en ejecutarme nuevamente")
-    print("Hasta luego!")
     guardado_de_datos(lista_empleados, "empleados")
 
 
@@ -174,20 +173,44 @@ def puntos_suspensivos(mensaje, ciclos):
 
 def ejecutar_gestor():
     listado_empleados = lectura_inicial_de_datos("empleados")
+    estado = "INICIO"
 
     if len(listado_empleados) == 0:
         #En caso que el listado de empleados este vacio, el programa se cierra y mostramos mensaje
         print("Error: Ocurrio un error al obtener la información de la base de datos. \nIntente nuevamente!")
-    else:
-        print("--- BIENVENIDO ---")
-        print("Hola, soy Gesti, te voy a ayudar con tu solicitud")
-        print("Primero, ingresa tu nombre completo")
-        datos_solicitudes = lectura_inicial_de_datos("solicitudes")
-        empleado = validacion_empleado(listado_empleados)
-        cantidad_solicitada = validacion_saldo_empleado(empleado)
+        estado = "FINALIZADO"
+    
+    while estado != "FINALIZADO":
 
-        generar_nueva_solicitud(datos_solicitudes, empleado, cantidad_solicitada)
-        actualizar_datos_empleado(listado_empleados, empleado, cantidad_solicitada)
+        if estado == "INICIO":
+            print("--- BIENVENIDO ---")
+            print("Hola, soy Gesti, te voy a ayudar con tu solicitud")
+            print("Primero, ingresa tu nombre completo")
+            estado = "VALIDACION_EMPLEADO"
+        elif estado == "VALIDACION_EMPLEADO":
+            datos_solicitudes = lectura_inicial_de_datos("solicitudes")
+            empleado = validacion_empleado(listado_empleados)
 
+            if empleado:
+                estado = "SOLICITANDO_DIAS"
+
+        elif estado == "SOLICITANDO_DIAS":
+            cantidad_solicitada = validacion_saldo_empleado(empleado)
+            estado = "VALIDACION_DIAS"
+
+        elif estado == "VALIDACION_DIAS":
+            if cantidad_solicitada == 0:
+                estado = "SOLICITANDO_DIAS"
+            elif cantidad_solicitada > int(empleado['dias_disponibles']):
+                estado = "SOLICITANDO_DIAS"
+            else:
+                estado = "REGISTRAR_SOLICITUD"
+        
+        elif estado == "REGISTRAR_SOLICITUD":
+            generar_nueva_solicitud(datos_solicitudes, empleado, cantidad_solicitada)
+            actualizar_datos_empleado(listado_empleados, empleado, cantidad_solicitada)
+            estado = "FINALIZADO"
+
+    print("Hasta luego!")
 
 ejecutar_gestor()
